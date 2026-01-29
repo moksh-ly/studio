@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { LogOut, User as UserIcon, Shield } from "lucide-react";
+import { LogOut, Shield } from "lucide-react";
 import Logo from "../icons/Logo";
 
 export default function Header() {
@@ -26,11 +26,11 @@ export default function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-primary shadow-sm">
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center justify-between px-4 md:px-6">
         <Link href="/" className="flex items-center gap-2">
-          <Logo className="text-primary-foreground" />
-          <span className="font-headline text-xl font-bold text-primary-foreground">
+          <Logo className="text-primary" />
+          <span className="font-headline text-xl font-bold text-foreground">
             PharmaFind
           </span>
         </Link>
@@ -41,8 +41,8 @@ export default function Header() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="relative h-10 w-10 rounded-full">
-                    <Avatar className="h-10 w-10 border-2 border-primary-foreground/50">
-                      <AvatarFallback className="bg-accent text-accent-foreground font-bold">
+                    <Avatar className="h-10 w-10 border-2 border-primary/50">
+                      <AvatarFallback className="bg-primary text-primary-foreground font-bold">
                         {getInitials(user.name)}
                       </AvatarFallback>
                     </Avatar>
@@ -73,7 +73,7 @@ export default function Header() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button asChild variant="secondary">
+              <Button asChild>
                 <Link href="/login">Login</Link>
               </Button>
             ))}

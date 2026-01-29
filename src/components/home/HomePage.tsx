@@ -43,17 +43,17 @@ export default function HomePage({ initialMedicines, initialPharmacies }: HomePa
 
   return (
     <div className="container mx-auto p-4 md:p-8">
-      <section className="mb-8 text-center bg-card p-8 rounded-lg shadow-md">
-        <h1 className="text-4xl font-headline font-bold text-foreground mb-2">Find Your Medicines</h1>
-        <p className="text-lg text-muted-foreground mb-6">
-          Search for pharmacies, cities, or medicines to find what you need.
+      <section className="mb-12 text-center">
+        <h1 className="text-4xl md:text-5xl font-headline font-bold text-foreground mb-3">Your Trusted Medicine Finder</h1>
+        <p className="text-lg text-muted-foreground mb-8 max-w-3xl mx-auto">
+          Quickly locate pharmacies, check medicine availability, and get important drug information, all in one place.
         </p>
         <div className="relative max-w-2xl mx-auto">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input
             type="search"
             placeholder="Search by pharmacy, city, or medicine name..."
-            className="w-full pl-10 h-12 text-base rounded-full shadow-inner"
+            className="w-full pl-12 h-14 text-base rounded-full shadow-lg"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -61,16 +61,20 @@ export default function HomePage({ initialMedicines, initialPharmacies }: HomePa
       </section>
 
       <section>
-        <h2 className="text-3xl font-headline font-bold mb-6 flex items-center gap-2">
+        <h2 className="text-3xl font-headline font-bold mb-6 flex items-center gap-3">
           <Store className="w-8 h-8 text-primary" />
-          Pharmacies
+          Available Pharmacies
         </h2>
         {filteredPharmacies.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredPharmacies.map(pharmacy => {
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {filteredPharmacies.map((pharmacy, index) => {
               const image = PlaceHolderImages.find(img => img.id === pharmacy.imageId);
               return (
-                <Card key={pharmacy.id} className="overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+                <Card 
+                  key={pharmacy.id} 
+                  className="overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-2 animate-fade-in-up opacity-0"
+                  style={{ animationDelay: `${index * 100}ms`, animationFillMode: 'forwards' }}
+                >
                   <CardHeader className="p-0">
                     {image && (
                       <div className="relative h-48 w-full">
@@ -91,18 +95,18 @@ export default function HomePage({ initialMedicines, initialPharmacies }: HomePa
                      </div>
                   </CardHeader>
                   <CardContent>
-                    <h4 className="font-semibold mb-2 flex items-center gap-2"><Pill className="w-4 h-4"/>Available Medicines</h4>
-                    <div className="space-y-2">
+                    <h4 className="font-semibold mb-3 flex items-center gap-2"><Pill className="w-4 h-4 text-primary"/>Available Medicines</h4>
+                    <div className="space-y-3">
                       {pharmacy.medicines.map(pm => {
                         const medicine = initialMedicines.find(m => m.id === pm.medicineId);
                         if (!medicine) return null;
                         return (
-                          <div key={pm.medicineId} className="flex justify-between items-center bg-secondary/50 p-2 rounded-md">
+                          <div key={pm.medicineId} className="flex justify-between items-center bg-secondary/50 p-3 rounded-lg">
                             <div>
                               <span className="font-medium">{medicine.name}</span>
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-2 mt-1">
                                 {pm.available ? (
-                                  <Badge variant="default" className="bg-green-500 hover:bg-green-600">In Stock</Badge>
+                                  <Badge variant="default" className="bg-green-600 hover:bg-green-700">In Stock</Badge>
                                 ) : (
                                   <Badge variant="destructive">Out of Stock</Badge>
                                 )}
@@ -123,8 +127,12 @@ export default function HomePage({ initialMedicines, initialPharmacies }: HomePa
             })}
           </div>
         ) : (
-          <div className="text-center py-16 bg-card rounded-lg shadow-sm">
-            <p className="text-muted-foreground">No pharmacies found matching your search.</p>
+          <div className="text-center py-16 bg-card rounded-lg shadow-sm border border-dashed">
+            <Search className="mx-auto h-12 w-12 text-muted-foreground/50 mb-4" />
+            <h3 className="text-xl font-semibold">No Pharmacies Found</h3>
+            <p className="text-muted-foreground mt-2">
+              We couldn't find any pharmacies matching your search. Try a different term.
+            </p>
           </div>
         )}
       </section>

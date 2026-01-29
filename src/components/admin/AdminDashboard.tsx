@@ -27,7 +27,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 
 interface AdminDashboardProps {
@@ -78,17 +77,21 @@ export default function AdminDashboard({ initialPharmacies, initialMedicines }: 
       <div className="flex justify-between items-center mb-8">
         <div>
           <h1 className="text-4xl font-headline font-bold">Admin Dashboard</h1>
-          <p className="text-muted-foreground">Manage pharmacies and medicine stock.</p>
+          <p className="text-muted-foreground mt-1">Manage pharmacies and medicine stock.</p>
         </div>
-        <Button onClick={handleAddPharmacy}>
-          <Plus className="mr-2 h-4 w-4" /> Add Pharmacy
+        <Button onClick={handleAddPharmacy} size="lg">
+          <Plus className="mr-2 h-5 w-5" /> Add Pharmacy
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {pharmacies.map(pharmacy => (
-          <Card key={pharmacy.id}>
-            <CardHeader>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {pharmacies.map((pharmacy, index) => (
+          <Card 
+            key={pharmacy.id} 
+            className="flex flex-col animate-fade-in-up opacity-0"
+            style={{ animationDelay: `${index * 100}ms`, animationFillMode: 'forwards' }}
+          >
+            <CardHeader className="flex-shrink-0">
               <div className="flex justify-between items-start">
                   <div>
                     <CardTitle className="font-headline text-2xl">{pharmacy.name}</CardTitle>
@@ -96,7 +99,7 @@ export default function AdminDashboard({ initialPharmacies, initialMedicines }: 
                   </div>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0">
                             <MoreVertical className="h-4 w-4" />
                         </Button>
                     </DropdownMenuTrigger>
@@ -106,16 +109,16 @@ export default function AdminDashboard({ initialPharmacies, initialMedicines }: 
                         </DropdownMenuItem>
                         <AlertDialog>
                             <AlertDialogTrigger asChild>
-                                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                                    <Trash2 className="mr-2 h-4 w-4 text-destructive" /> 
-                                    <span className="text-destructive">Delete</span>
+                                <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive focus:text-destructive focus:bg-destructive/10">
+                                    <Trash2 className="mr-2 h-4 w-4" /> 
+                                    <span>Delete</span>
                                 </DropdownMenuItem>
                             </AlertDialogTrigger>
                             <AlertDialogContent>
                                 <AlertDialogHeader>
                                 <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                                 <AlertDialogDescription>
-                                    This action cannot be undone. This will permanently delete the pharmacy.
+                                    This action cannot be undone. This will permanently delete the pharmacy and its stock data.
                                 </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
@@ -128,18 +131,18 @@ export default function AdminDashboard({ initialPharmacies, initialMedicines }: 
                 </DropdownMenu>
               </div>
             </CardHeader>
-            <CardContent>
-              <h4 className="font-semibold mb-2 flex items-center gap-2"><Pill className="w-4 h-4"/>Stock Details</h4>
-              <div className="space-y-2 max-h-48 overflow-y-auto pr-2">
+            <CardContent className="flex-grow">
+              <h4 className="font-semibold mb-3 flex items-center gap-2"><Pill className="w-5 h-5 text-primary"/>Stock Details</h4>
+              <div className="space-y-3 max-h-48 overflow-y-auto pr-2">
                 {pharmacy.medicines.map(pm => {
                   const medicine = medicines.find(m => m.id === pm.medicineId);
                   return (
-                    <div key={pm.medicineId} className="flex justify-between items-center bg-secondary/50 p-2 rounded-md">
+                    <div key={pm.medicineId} className="flex justify-between items-center bg-secondary/70 p-3 rounded-lg">
                       <div>
                         <p className="font-medium">{medicine?.name}</p>
-                        <p className="text-sm text-muted-foreground">Qty: {pm.stock}</p>
+                        <p className="text-sm text-muted-foreground">Quantity: {pm.stock}</p>
                       </div>
-                      <Badge variant={pm.available ? 'default' : 'destructive'} className={pm.available ? 'bg-green-500' : ''}>
+                      <Badge variant={pm.available ? 'default' : 'destructive'} className={pm.available ? 'bg-green-600' : ''}>
                         {pm.available ? 'Available' : 'Unavailable'}
                       </Badge>
                     </div>
@@ -212,30 +215,32 @@ function PharmacyForm({isOpen, onOpenChange, pharmacy, onSave, allMedicines}: Ph
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-2xl max-h-[90vh] flex flex-col">
                 <DialogHeader>
-                    <DialogTitle>{pharmacy ? 'Edit Pharmacy' : 'Add New Pharmacy'}</DialogTitle>
+                    <DialogTitle className="font-headline text-2xl">{pharmacy ? 'Edit Pharmacy' : 'Add New Pharmacy'}</DialogTitle>
                 </DialogHeader>
-                <form onSubmit={handleSubmit} className="overflow-y-auto px-1 space-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="name">Pharmacy Name</Label>
-                        <Input id="name" value={name} onChange={e => setName(e.target.value)} required />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="city">City</Label>
-                        <Input id="city" value={city} onChange={e => setCity(e.target.value)} required />
+                <form onSubmit={handleSubmit} className="overflow-y-auto px-1 -mx-1 space-y-6 flex-grow">
+                    <div className="px-1 space-y-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="name">Pharmacy Name</Label>
+                            <Input id="name" value={name} onChange={e => setName(e.target.value)} required />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="city">City</Label>
+                            <Input id="city" value={city} onChange={e => setCity(e.target.value)} required />
+                        </div>
                     </div>
 
-                    <div className="space-y-4 pt-4">
-                       <h3 className="font-semibold text-lg">Manage Medicines</h3>
-                       <div className="flex gap-2">
+                    <div className="space-y-4 pt-4 border-t">
+                       <h3 className="font-semibold text-lg px-1">Manage Medicines</h3>
+                       <div className="flex gap-2 px-1">
                         <Select onValueChange={handleAddMedicine}>
                             <SelectTrigger>
-                                <SelectValue placeholder="Add a medicine to stock..." />
+                                <SelectValue placeholder="Add a medicine to manage..." />
                             </SelectTrigger>
                             <SelectContent>
                                 {availableMedsToAdd.length > 0 ? (
                                     availableMedsToAdd.map(med => <SelectItem key={med.id} value={med.id}>{med.name}</SelectItem>)
                                  ) : (
-                                    <div className="p-2 text-sm text-muted-foreground">All medicines added.</div>
+                                    <div className="p-2 text-sm text-muted-foreground text-center">All medicines added.</div>
                                  )}
                             </SelectContent>
                         </Select>
@@ -245,7 +250,7 @@ function PharmacyForm({isOpen, onOpenChange, pharmacy, onSave, allMedicines}: Ph
                             {managedMedicines.map(pm => {
                                 const medicine = allMedicines.find(m => m.id === pm.medicineId);
                                 return (
-                                    <div key={pm.medicineId} className="grid grid-cols-4 gap-2 items-center p-2 rounded-lg bg-secondary/50">
+                                    <div key={pm.medicineId} className="grid grid-cols-4 gap-x-4 gap-y-2 items-center p-3 rounded-lg bg-secondary/70">
                                         <p className="font-medium col-span-4 sm:col-span-1">{medicine?.name}</p>
                                         <div className="col-span-2 sm:col-span-1">
                                             <Label htmlFor={`stock-${pm.medicineId}`} className="text-xs text-muted-foreground">Stock Qty</Label>
@@ -266,8 +271,8 @@ function PharmacyForm({isOpen, onOpenChange, pharmacy, onSave, allMedicines}: Ph
                                             />
                                         </div>
                                         <div className="flex justify-end col-span-4 sm:col-span-1">
-                                            <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveMedicine(pm.medicineId)}>
-                                                <Trash2 className="h-4 w-4 text-destructive"/>
+                                            <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveMedicine(pm.medicineId)} className="text-destructive hover:text-destructive hover:bg-destructive/10 rounded-full h-8 w-8">
+                                                <Trash2 className="h-4 w-4"/>
                                             </Button>
                                         </div>
                                     </div>
@@ -276,9 +281,9 @@ function PharmacyForm({isOpen, onOpenChange, pharmacy, onSave, allMedicines}: Ph
                         </div>
                     </div>
                 </form>
-                <DialogFooter>
+                <DialogFooter className="flex-shrink-0">
                     <DialogClose asChild>
-                        <Button type="button" variant="secondary">Cancel</Button>
+                        <Button type="button" variant="outline">Cancel</Button>
                     </DialogClose>
                     <Button type="submit" onClick={handleSubmit}>Save Changes</Button>
                 </DialogFooter>
