@@ -3,7 +3,7 @@
 import { useAuth } from "@/contexts/auth-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Shield, User } from "lucide-react";
+import { Shield, User, UserCheck, Eye } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
@@ -22,7 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 const ADMIN_ID = '25070122115';
 
 export default function LoginPage() {
-  const { user, signInAsAdmin, signInAsUser } = useAuth();
+  const { user, signInAsSuperAdmin, signInAsPharmacyAdmin, signInAsViewer, signInAsUser } = useAuth();
   const router = useRouter();
   const [isAdminDialogOpen, setAdminDialogOpen] = useState(false);
   const [adminIdInput, setAdminIdInput] = useState('');
@@ -30,13 +30,17 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (user) {
-      router.push("/");
+      if(user.role.includes('Admin')) {
+        router.push("/admin");
+      } else {
+        router.push("/");
+      }
     }
   }, [user, router]);
 
   const handleAdminSignInAttempt = () => {
     if (adminIdInput === ADMIN_ID) {
-      signInAsAdmin();
+      signInAsSuperAdmin();
       setAdminDialogOpen(false);
     } else {
       toast({
@@ -49,20 +53,28 @@ export default function LoginPage() {
 
   return (
     <>
-      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center p-4">
-        <Card className="w-full max-w-sm">
+      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center p-4 bg-secondary/30">
+        <Card className="w-full max-w-sm animate-fade-in-up">
           <CardHeader>
             <CardTitle className="text-2xl font-headline">Welcome to PharmaFind</CardTitle>
             <CardDescription>
-              Please select a role to sign in.
+              Please select a role to sign in for demonstration.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4">
             <Button onClick={() => setAdminDialogOpen(true)} className="w-full" size="lg">
               <Shield className="mr-2 h-5 w-5" />
-              Sign in as Admin
+              Sign in as Super Admin
             </Button>
-            <Button onClick={signInAsUser} className="w-full" variant="secondary" size="lg">
+            <Button onClick={signInAsPharmacyAdmin} className="w-full" variant="secondary" size="lg">
+              <UserCheck className="mr-2 h-5 w-5" />
+              Sign in as Pharmacy Admin
+            </Button>
+            <Button onClick={signInAsViewer} className="w-full" variant="secondary" size="lg">
+              <Eye className="mr-2 h-5 w-5" />
+              Sign in as Viewer
+            </Button>
+             <Button onClick={signInAsUser} className="w-full" variant="outline" size="lg">
               <User className="mr-2 h-5 w-5" />
               Sign in as User
             </Button>
@@ -73,9 +85,9 @@ export default function LoginPage() {
       <Dialog open={isAdminDialogOpen} onOpenChange={setAdminDialogOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Admin Sign In</DialogTitle>
+            <DialogTitle>Super Admin Sign In</DialogTitle>
             <DialogDescription>
-              Please enter the administrator ID to proceed.
+              Please enter the Super Admin ID to proceed.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">

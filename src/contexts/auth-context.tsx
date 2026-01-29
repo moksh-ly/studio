@@ -1,16 +1,22 @@
 "use client";
 
-import React, { createContext, useState, useEffect, useContext } from 'react';
+import React, { createContext, useContext } from 'react';
 import type { User } from '@/lib/types';
 import { useRouter } from 'next/navigation';
+import { useLocalStorage } from '@/hooks/use-local-storage';
 
-const ADMIN_USER: User = { id: '25070122115', name: 'Admin User', email: 'admin@pharmafind.com' };
-const REGULAR_USER: User = { id: '1234567890', name: 'Regular User', email: 'user@pharmafind.com' };
+const SUPER_ADMIN_USER: User = { id: '25070122115', name: 'Super Admin', email: 'super@pharmafind.com', role: 'Super Admin' };
+const PHARMACY_ADMIN_USER: User = { id: '9876543210', name: 'Pharmacy Admin', email: 'pharmadmin@pharmafind.com', role: 'Pharmacy Admin' };
+const VIEWER_USER: User = { id: '0123456789', name: 'Viewer User', email: 'viewer@pharmafind.com', role: 'Viewer' };
+const REGULAR_USER: User = { id: '1234567890', name: 'Regular User', email: 'user@pharmafind.com', role: 'Viewer' };
+
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  signInAsAdmin: () => void;
+  signInAsSuperAdmin: () => void;
+  signInAsPharmacyAdmin: () => void;
+  signInAsViewer: () => void;
   signInAsUser: () => void;
   signOut: () => void;
 }
@@ -18,44 +24,29 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser, loading] = useLocalStorage<User | null>('pharma-user', null);
   const router = useRouter();
 
-  useEffect(() => {
-    try {
-      const storedUser = localStorage.getItem('pharma-user');
-      if (storedUser) {
-        setUser(JSON.parse(storedUser));
-      }
-    } catch (error) {
-      console.error("Failed to parse user from localStorage", error);
-      localStorage.removeItem('pharma-user');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   const handleSignIn = (userToSignIn: User) => {
-    localStorage.setItem('pharma-user', JSON.stringify(userToSignIn));
     setUser(userToSignIn);
-    if(userToSignIn.id === ADMIN_USER.id) {
+    if(userToSignIn.role.includes('Admin') || userToSignIn.role.includes('Viewer')) {
       router.push('/admin');
     } else {
       router.push('/');
     }
   };
 
-  const signInAsAdmin = () => handleSignIn(ADMIN_USER);
+  const signInAsSuperAdmin = () => handleSignIn(SUPER_ADMIN_USER);
+  const signInAsPharmacyAdmin = () => handleSignIn(PHARMACY_ADMIN_USER);
+  const signInAsViewer = () => handleSignIn(VIEWER_USER);
   const signInAsUser = () => handleSignIn(REGULAR_USER);
 
   const signOut = () => {
-    localStorage.removeItem('pharma-user');
     setUser(null);
     router.push('/login');
   };
 
-  const value = { user, loading, signInAsAdmin, signInAsUser, signOut };
+  const value = { user, loading, signInAsSuperAdmin, signInAsPharmacyAdmin, signInAsViewer, signInAsUser, signOut };
 
   return (
     <AuthContext.Provider value={value}>

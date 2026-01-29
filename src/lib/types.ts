@@ -2,6 +2,7 @@ export interface User {
   id: string;
   name: string;
   email: string;
+  role: 'Super Admin' | 'Pharmacy Admin' | 'Viewer';
 }
 
 export interface Medicine {
@@ -17,6 +18,13 @@ export interface Medicine {
     afternoon: boolean;
     night: boolean;
   };
+  isEssential: boolean;
+  ageWarnings: {
+    child: string[];
+    adult: string[];
+    elderly: string[];
+  };
+  interactionWarnings: string[];
 }
 
 export interface PharmacyMedicine {
@@ -31,4 +39,15 @@ export interface Pharmacy {
   city: string;
   medicines: PharmacyMedicine[];
   imageId: string;
+  isAlwaysOpen: boolean;
+}
+
+export interface ActivityLog {
+  id: string;
+  user: {
+    name: string;
+    role: User['role'];
+  };
+  action: string;
+  timestamp: Date;
 }

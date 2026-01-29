@@ -5,8 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 
-const ADMIN_ID = '25070122115';
-
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const router = useRouter();
@@ -15,13 +13,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     if (!loading) {
       if (!user) {
         router.replace('/login');
-      } else if (user.id !== ADMIN_ID) {
+      } else if (!user.role.includes('Admin') && user.role !== 'Viewer') {
         router.replace('/admin/unauthorized');
       }
     }
   }, [user, loading, router]);
 
-  if (loading || !user || user.id !== ADMIN_ID) {
+  if (loading || !user || (!user.role.includes('Admin') && user.role !== 'Viewer')) {
     return (
       <div className="container p-8">
         <div className="space-y-4">
