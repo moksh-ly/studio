@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { Plus, Edit, Trash2, Pill, Store, Building, MoreVertical } from 'lucide-react';
 import { Switch } from '../ui/switch';
+import { Badge } from '@/components/ui/badge';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -233,9 +234,9 @@ function PharmacyForm({isOpen, onOpenChange, pharmacy, onSave, allMedicines}: Ph
                             <SelectContent>
                                 {availableMedsToAdd.length > 0 ? (
                                     availableMedsToAdd.map(med => <SelectItem key={med.id} value={med.id}>{med.name}</SelectItem>)
-                                ) : (
+                                 ) : (
                                     <div className="p-2 text-sm text-muted-foreground">All medicines added.</div>
-                                )}
+                                 )}
                             </SelectContent>
                         </Select>
                        </div>
@@ -285,4 +286,3 @@ function PharmacyForm({isOpen, onOpenChange, pharmacy, onSave, allMedicines}: Ph
         </Dialog>
     );
 }
-
