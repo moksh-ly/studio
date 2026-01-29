@@ -1,0 +1,189 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict user-ownership model for sensitive
+ * data such as user profiles, shopping carts, and order histories. All user-specific
+ * data is segregated into private subcollections. A special-cased super-admin role
+ * is granted read access to user data and write access for specific management tasks
+ * like updating order statuses. Publicly browsable data, like medicines and pharmacies,
+ * is stored in top-level collections with public read access and admin-only write access.
+ *
+ * Data Structure: User data is nested hierarchically under /users/{userId}.
+ * This structure uses the document path itself as a primary security mechanism.
+ * Public catalogs like /medicines and /pharmacies exist at the root level for easy
+ * and performant querying.
+ *
+ * Key Security Decisions:
+ * - User data is private by default and only accessible to the owning user or an admin.
+ * - Listing the top-level /users collection is explicitly disallowed to prevent user enumeration.
+ * - Writes to public data collections (/medicines, /pharmacies) are restricted to admins.
+ * - Admins can read user orders and update their status but cannot create or delete them,
+ *   preserving the integrity of a user's order history.
+ *
+ * Denormalization for Authorization: User-specific documents like CartItem and Order
+ * contain a denormalized `userId` field. The rules enforce on creation that this field
+ * matches the `{userId}` from the path, ensuring a permanent and easily verifiable
+ * link to the owner without needing costly `get()` calls to parent documents.
+ *
+ * Structural Segregation: User-specific data (cart, orders) is stored in subcollections
+ * under the user's document, separating it from public data and simplifying security
+ * rules for list operations.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // Helper Functions
+    // -------------------------------------------------------------------------
+
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the requesting user's UID matches the given userId.
+     * This is the primary function for enforcing data ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks if the requesting user is the designated super admin.
+     * The UID is hardcoded as specified in the application requirements.
+     */
+    function isAdmin() {
+      return isSignedIn() && request.auth.uid == '25070122115';
+    }
+
+    /**
+     * Combines an ownership check with a verification that the document exists.
+     * CRITICAL: Must be used for all update and delete operations to prevent
+     * acting on non-existent data.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Validates that the userId field in a new document's data matches the
+     * userId from the document path.
+     * Enforces relational integrity on creation.
+     */
+    function hasCorrectUserIdOnCreate(userId) {
+      return request.resource.data.userId == userId;
+    }
+
+    /**
+     * Enforces that the userId field in a document cannot be changed after creation.
+     * Secures the ownership link for the lifetime of the document.
+     */
+    function userIdIsImmutable() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+
+    // -------------------------------------------------------------------------
+    // Public Collections
+    // -------------------------------------------------------------------------
+
+    /**
+     * @description Publicly readable catalog of medicines. Only admins can modify this data.
+     * @path        /medicines/{medicineId}
+     * @allow       (get) Any user, signed in or not, can read a medicine's details.
+     * @deny        (create) A regular signed-in user cannot create a new medicine entry.
+     * @principle   Public read with centralized (admin) control for writes.
+     */
+    match /medicines/{medicineId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Publicly readable list of pharmacies. Only admins can modify this data.
+     * @path        /pharmacies/{pharmacyId}
+     * @allow       (create) The admin can create a new pharmacy document.
+     * @deny        (update) A regular signed-in user cannot update a pharmacy's details.
+     * @principle   Public read with centralized (admin) control for writes.
+     */
+    match /pharmacies/{pharmacyId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+
+    // -------------------------------------------------------------------------
+    // User-Specific Data
+    // -------------------------------------------------------------------------
+
+    /**
+     * @description User profile data. Users can create and manage their own profile.
+     *              Admins can read profiles for support purposes.
+     * @path        /users/{userId}
+     * @allow       (create) A new user can create their own profile document, e.g., /users/user_abc.
+     * @deny        (get) A user cannot read another user's profile, e.g., user_xyz reading /users/user_abc.
+     * @deny        (list) No user can list the entire /users collection.
+     * @principle   Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description A user's shopping cart. Access is strictly limited to the owner.
+       * @path        /users/{userId}/cart/{cartItemId}
+       * @allow       (create) A user can add an item to their own cart.
+       * @deny        (get) A user cannot read items in another user's cart.
+       * @deny        (update) An admin cannot modify a user's cart.
+       * @principle   Strict ownership model for private user data.
+       */
+      match /cart/{cartItemId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && hasCorrectUserIdOnCreate(userId);
+        allow update: if isExistingOwner(userId) && userIdIsImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description A user's order history. The user has full control.
+       *              Admins can read orders and update them (e.g., change status).
+       * @path        /users/{userId}/orders/{orderId}
+       * @allow       (update) The admin can update an existing order for user_abc.
+       * @allow       (get) User user_abc can read their own order.
+       * @deny        (create) The admin cannot create a new order on behalf of a user.
+       * @deny        (delete) User user_xyz cannot delete an order belonging to user_abc.
+       * @principle   Ownership model with privileged admin access for specific management tasks.
+       */
+      match /orders/{orderId} {
+        allow get, list: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) && hasCorrectUserIdOnCreate(userId);
+        allow update: if (isExistingOwner(userId) || (isAdmin() && resource != null)) && userIdIsImmutable();
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description The individual items within an order. Access rules are inherited
+         *              from the parent order document via the path.
+         * @path        /users/{userId}/orders/{orderId}/orderItems/{orderItemId}
+         * @allow       (list) The admin can list all items within a specific order.
+         * @deny        (update) The admin cannot modify the items of an order, only its status.
+         * @principle   Path-based security providing inherited, read-only access for admins.
+         */
+        match /orderItems/{orderItemId} {
+          allow get, list: if isOwner(userId) || isAdmin();
+          allow create: if isOwner(userId) && request.resource.data.orderId == orderId;
+          allow update: if isExistingOwner(userId) && request.resource.data.orderId == resource.data.orderId;
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+    }
+  }
+}

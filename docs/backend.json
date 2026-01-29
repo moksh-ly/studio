@@ -1,0 +1,372 @@
+{
+  "entities": {
+    "Medicine": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Medicine",
+      "type": "object",
+      "description": "Represents a medicine available in the pharmacy.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the medicine."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the medicine."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the medicine."
+        },
+        "usage": {
+          "type": "string",
+          "description": "Instructions on how to use the medicine."
+        },
+        "dosage": {
+          "type": "string",
+          "description": "Recommended dosage for the medicine."
+        },
+        "benefits": {
+          "type": "string",
+          "description": "Benefits of using the medicine."
+        },
+        "sideEffects": {
+          "type": "string",
+          "description": "Possible side effects of the medicine."
+        },
+        "warnings": {
+          "type": "string",
+          "description": "Important warnings related to the medicine."
+        },
+        "timetable": {
+          "type": "string",
+          "description": "Suggested timetable for taking the medicine (morning/afternoon/night)."
+        },
+        "pharmacyIds": {
+          "type": "array",
+          "description": "References to Pharmacies that stock this medicine. (Relationship: Pharmacy N:N Medicine)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "usage",
+        "dosage",
+        "benefits",
+        "sideEffects",
+        "warnings",
+        "timetable"
+      ]
+    },
+    "Pharmacy": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Pharmacy",
+      "type": "object",
+      "description": "Represents a pharmacy that sells medicines.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the pharmacy."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the pharmacy."
+        },
+        "city": {
+          "type": "string",
+          "description": "City where the pharmacy is located."
+        },
+        "medicineIds": {
+          "type": "array",
+          "description": "References to Medicines available at the pharmacy. (Relationship: Pharmacy N:N Medicine)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "city"
+      ]
+    },
+    "Order": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Order",
+      "type": "object",
+      "description": "Represents an order placed by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the order."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Identifier of the user who placed the order. (Relationship: User 1:N Order)"
+        },
+        "orderDate": {
+          "type": "string",
+          "description": "Date and time when the order was placed.",
+          "format": "date-time"
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Total amount of the order."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "Payment method selected by the user (Cash on Delivery, Pay at Pharmacy, Online Payment)."
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the order (e.g., Pending, Processing, Shipped, Delivered)."
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Name of the customer placing the order."
+        },
+        "customerPhone": {
+          "type": "string",
+          "description": "Phone number of the customer."
+        },
+        "customerAddress": {
+          "type": "string",
+          "description": "Shipping address provided by the customer."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "orderDate",
+        "totalAmount",
+        "paymentMethod",
+        "status",
+        "customerName",
+        "customerPhone",
+        "customerAddress"
+      ]
+    },
+    "OrderItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "OrderItem",
+      "type": "object",
+      "description": "Represents an item within an order (i.e., a specific medicine and quantity).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the order item."
+        },
+        "orderId": {
+          "type": "string",
+          "description": "Reference to the Order this item belongs to. (Relationship: Order 1:N OrderItem)"
+        },
+        "medicineId": {
+          "type": "string",
+          "description": "Reference to the Medicine being ordered. (Relationship: Medicine 1:N OrderItem)"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Quantity of the medicine ordered."
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the medicine at the time of order."
+        }
+      },
+      "required": [
+        "id",
+        "orderId",
+        "medicineId",
+        "quantity",
+        "price"
+      ]
+    },
+    "CartItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CartItem",
+      "type": "object",
+      "description": "Represents an item in the user's cart.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the cart item."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who owns the cart. (Relationship: User 1:N CartItem)"
+        },
+        "medicineId": {
+          "type": "string",
+          "description": "Reference to the Medicine in the cart. (Relationship: Medicine 1:N CartItem)"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Quantity of the medicine in the cart."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "medicineId",
+        "quantity"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the application.  Note: This entity does NOT contain authentication data; assume that is handled externally.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the user."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Phone number of the user."
+        },
+        "address": {
+          "type": "string",
+          "description": "Address of the user."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "phone",
+        "address"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/medicines/{medicineId}",
+        "definition": {
+          "entityName": "Medicine",
+          "schema": {
+            "$ref": "#/backend/entities/Medicine"
+          },
+          "description": "Stores medicine information.  No specific authorization concerns.",
+          "params": [
+            {
+              "name": "medicineId",
+              "description": "Unique identifier for the medicine."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/pharmacies/{pharmacyId}",
+        "definition": {
+          "entityName": "Pharmacy",
+          "schema": {
+            "$ref": "#/backend/entities/Pharmacy"
+          },
+          "description": "Stores pharmacy information. No specific authorization concerns.",
+          "params": [
+            {
+              "name": "pharmacyId",
+              "description": "Unique identifier for the pharmacy."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information.  Authorization rules should ensure only the user can read/write their own profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/cart/{cartItemId}",
+        "definition": {
+          "entityName": "CartItem",
+          "schema": {
+            "$ref": "#/backend/entities/CartItem"
+          },
+          "description": "Stores cart items for a user.  Authorization rules must ensure that only the user can access their own cart.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            },
+            {
+              "name": "cartItemId",
+              "description": "Unique identifier for the cart item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/orders/{orderId}",
+        "definition": {
+          "entityName": "Order",
+          "schema": {
+            "$ref": "#/backend/entities/Order"
+          },
+          "description": "Stores order information for a user. Authorization rules must ensure that only the user or an admin can access the order details. Includes denormalized 'userId' field for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            },
+            {
+              "name": "orderId",
+              "description": "Unique identifier for the order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/orders/{orderId}/orderItems/{orderItemId}",
+        "definition": {
+          "entityName": "OrderItem",
+          "schema": {
+            "$ref": "#/backend/entities/OrderItem"
+          },
+          "description": "Stores order items for a specific order.  Authorization rules must ensure that only the user who placed the order, or an admin, can access these items. The 'userId' is implicitly inherited from the parent 'order' document, ensuring Authorization Independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            },
+            {
+              "name": "orderId",
+              "description": "Unique identifier for the order."
+            },
+            {
+              "name": "orderItemId",
+              "description": "Unique identifier for the order item."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support the online medicine ordering application with cart and checkout functionality. It prioritizes authorization independence and simplifies security rules using denormalization and structural segregation. Path-based ownership is used for user-specific data (carts, orders). A top-level collection is used for Medicines and Pharmacies, since these are not user-specific.\n\nAuthorization Independence (CRITICAL): The structure avoids hierarchical authorization dependencies (`get()`). The `Order` documents, located under `/users/{userId}/orders/{orderId}`, include the `userId` field, thus, access control depends solely on `request.auth.uid`.\n\nClarity of Intent (Debuggability): The structure makes authorization intent explicit. Ownership is clearly defined via path-based access.\n\nDBAC (No Custom Claims): Roles are assumed to be managed externally (e.g. checking if `request.auth.uid` matches the admin id of `25070122115`).\n\nQAPs (Rules are not Filters): The structure enables secure `list` operations. Medicines and Pharmacies are stored in root-level collections enabling listing of all documents of each type. Orders and CartItems are stored under user-specific paths.\n\nInvariants: The structure supports the integrity of ownership. Only the user owning the cart (`/users/{userId}/cart/{cartItemId}`) can modify it."
+  }
+}
