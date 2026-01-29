@@ -38,6 +38,7 @@ export default function Header() {
   const { toast } = useToast();
 
   const getInitials = (name: string) => {
+    if (!name) return '';
     return name
       .split(" ")
       .map((n) => n[0])
@@ -121,12 +122,12 @@ export default function Header() {
                       <div className="flex flex-col space-y-1">
                         <p className="text-sm font-medium leading-none">{user.name}</p>
                         <p className="text-xs leading-none text-muted-foreground">
-                          {user.email} ({user.role})
+                          {user.email} {user.role && `(${user.role})`}
                         </p>
                       </div>
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
-                    {user.role.includes('Admin') && (
+                    {user.role && user.role.includes('Admin') && (
                       <DropdownMenuItem asChild>
                         <Link href="/admin">
                           <Shield className="mr-2 h-4 w-4" />
