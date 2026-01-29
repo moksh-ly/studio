@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Dialog,
@@ -19,9 +19,9 @@ import { useApp } from '@/contexts/app-provider';
 import { useAuth } from '@/contexts/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { useFirestore } from '@/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, doc } from 'firebase/firestore';
 import type { Order } from '@/lib/types';
-import { addDocumentNonBlocking } from '@/firebase';
+import { addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase';
 
 interface CheckoutDialogProps {
   isOpen: boolean;
@@ -31,7 +31,7 @@ interface CheckoutDialogProps {
 export default function CheckoutDialog({ isOpen, onOpenChange }: CheckoutDialogProps) {
   const { user } = useAuth();
   const { cart, cartTotal, clearCart } = useApp();
-  const [customerName, setCustomerName] = useState(user?.name || '');
+  const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'Cash on Delivery' | 'Pay at Pharmacy' | 'Online Payment'>('Cash on Delivery');
@@ -40,6 +40,12 @@ export default function CheckoutDialog({ isOpen, onOpenChange }: CheckoutDialogP
   const { toast } = useToast();
   const firestore = useFirestore();
   const router = useRouter();
+
+  useEffect(() => {
+    if (user?.name) {
+      setCustomerName(user.name);
+    }
+  }, [user]);
 
   const handlePlaceOrder = async () => {
     if (!user) {
@@ -71,12 +77,17 @@ export default function CheckoutDialog({ isOpen, onOpenChange }: CheckoutDialogP
 
     try {
       const ordersCollection = collection(firestore, 'orders');
-      const userOrdersCollection = collection(firestore, 'users', user.id, 'orders');
       
       // We are writing to two locations for easy querying for both user and admin
+      // The first write to the global collection returns a docRef with the new ID
       const docRef = await addDocumentNonBlocking(ordersCollection, newOrder);
-      if(docRef) {
-        addDocumentNonBlocking(userOrdersCollection, {...newOrder, id: docRef.id });
+      
+      if (docRef) {
+        // The second write uses that ID to create a document in the user's subcollection
+        const userOrderDocRef = doc(firestore, 'users', user.id, 'orders', docRef.id);
+        setDocumentNonBlocking(userOrderDocRef, newOrder, {});
+      } else {
+        throw new Error('Failed to get a document reference from the first write.');
       }
 
       toast({
@@ -127,7 +138,7 @@ export default function CheckoutDialog({ isOpen, onOpenChange }: CheckoutDialogP
           </div>
           <div className="space-y-4">
             <h3 className="font-semibold">Payment Method</h3>
-            <RadioGroup defaultValue="cod" onValueChange={value => setPaymentMethod(value as any)}>
+            <RadioGroup value={paymentMethod} onValueChange={value => setPaymentMethod(value as any)}>
               <div className="flex items-center space-x-2 rounded-md border p-3">
                 <RadioGroupItem value="Cash on Delivery" id="cod" />
                 <Label htmlFor="cod" className="flex-1">Cash on Delivery</Label>
