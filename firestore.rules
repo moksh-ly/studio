@@ -9,10 +9,17 @@ service cloud.firestore {
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
+
+    function getUserData(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data;
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() && getUserData(request.auth.uid).role == 'Super Admin';
+    }
     
     function isAdmin() {
-      // In a real app, this would check a custom claim, e.g., request.auth.token.admin == true
-      return isSignedIn() && request.auth.uid == '25070122115';
+      return isSignedIn() && (getUserData(request.auth.uid).role == 'Super Admin' || getUserData(request.auth.uid).role == 'Pharmacy Admin');
     }
 
     // Medicines and Pharmacies are public to read, but only admins can write.
@@ -40,17 +47,17 @@ service cloud.firestore {
       // Orders can be read by the owner or an admin.
       match /orders/{orderId} {
         allow create: if isOwner(userId) && request.resource.data.userId == userId;
-        allow get, list: if isOwner(userId) || isAdmin();
+        allow get, list: if isOwner(userId) || isSuperAdmin();
         // Users should not be able to update their own orders after placement.
         // Admins can update orders (e.g., to change status).
-        allow update: if isAdmin();
+        allow update: if isSuperAdmin();
         // Deletion of orders is disallowed to maintain history.
         allow delete: if false;
 
         // Order items are part of the order subcollection.
         match /items/{itemId} {
            // Inherits parent read access (owner or admin).
-           allow get, list: if isOwner(userId) || isAdmin();
+           allow get, list: if isOwner(userId) || isSuperAdmin();
            // Items are created with the order, not separately.
            allow create: if isOwner(userId);
            // Items cannot be modified or deleted after the order is placed.
@@ -61,7 +68,7 @@ service cloud.firestore {
     
     // A denormalized collection for admins to easily query all orders.
     match /orders/{orderId} {
-        allow read, update: if isAdmin();
+        allow read, update: if isSuperAdmin();
         // Users cannot directly access this top-level collection.
         allow create, delete: if false;
     }

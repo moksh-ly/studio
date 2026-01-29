@@ -55,9 +55,10 @@
         "properties": {
             "id": { "type": "string" },
             "name": { "type": "string" },
-            "email": { "type": "string", "format": "email" }
+            "email": { "type": "string", "format": "email" },
+            "role": { "type": "string", "enum": ["Super Admin", "Pharmacy Admin", "Viewer", "User"] }
         },
-        "required": ["id", "name", "email"]
+        "required": ["id", "name", "email", "role"]
     },
     "CartItem": {
         "$schema": "http://json-schema.org/draft-07/schema#",

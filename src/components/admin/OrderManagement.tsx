@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from 'react';
+import React from 'react';
 import { useCollection } from '@/firebase/firestore/use-collection';
-import { collection, doc, updateDoc, Firestore } from 'firebase/firestore';
-import { useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
+import { useFirestore, useMemoFirebase, useUser } from '@/firebase';
 import type { Order } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
 import { updateDocumentNonBlocking } from '@/firebase';
+import { useAuth } from '@/contexts/auth-context';
 
 function OrderRowSkeleton() {
     return (
@@ -28,11 +29,12 @@ function OrderRowSkeleton() {
 
 export default function OrderManagement() {
     const firestore = useFirestore();
+    const { user } = useAuth();
     
     const ordersQuery = useMemoFirebase(() => {
-        if (!firestore) return null;
+        if (!firestore || !user || user.role !== 'Super Admin') return null;
         return collection(firestore, 'orders');
-    }, [firestore]);
+    }, [firestore, user]);
 
     const { data: orders, isLoading } = useCollection<Order>(ordersQuery);
 

@@ -1,18 +1,21 @@
 "use client";
 
-import React, { createContext, useContext } from 'react';
-import type { User } from '@/lib/types';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import type { User as AppUser } from '@/lib/types';
 import { useRouter } from 'next/navigation';
-import { useLocalStorage } from '@/hooks/use-local-storage';
+import { useUser, useAuth as useFirebaseAuth, useFirestore, useMemoFirebase } from '@/firebase';
+import { signInAnonymously, signOut as firebaseSignOut } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
+import { useDoc } from '@/firebase/firestore/use-doc';
 
-const SUPER_ADMIN_USER: User = { id: '25070122115', name: 'Super Admin', email: 'super@medmap.com', role: 'Super Admin' };
-const PHARMACY_ADMIN_USER: User = { id: '9876543210', name: 'Pharmacy Admin', email: 'pharmadmin@medmap.com', role: 'Pharmacy Admin' };
-const VIEWER_USER: User = { id: '0123456789', name: 'Viewer User', email: 'viewer@medmap.com', role: 'Viewer' };
-const REGULAR_USER: User = { id: '1234567890', name: 'Regular User', email: 'user@medmap.com', role: 'User' };
+const SUPER_ADMIN_USER: Omit<AppUser, 'id'> = { name: 'Super Admin', email: 'super@medmap.com', role: 'Super Admin' };
+const PHARMACY_ADMIN_USER: Omit<AppUser, 'id'> = { name: 'Pharmacy Admin', email: 'pharmadmin@medmap.com', role: 'Pharmacy Admin' };
+const VIEWER_USER: Omit<AppUser, 'id'> = { name: 'Viewer User', email: 'viewer@medmap.com', role: 'Viewer' };
+const REGULAR_USER: Omit<AppUser, 'id'> = { name: 'Regular User', email: 'user@medmap.com', role: 'User' };
 
 
 interface AuthContextType {
-  user: User | null;
+  user: AppUser | null;
   loading: boolean;
   signInAsSuperAdmin: () => void;
   signInAsPharmacyAdmin: () => void;
@@ -24,15 +27,54 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser, loading] = useLocalStorage<User | null>('medmap-user', null);
   const router = useRouter();
+  const firebaseAuth = useFirebaseAuth(); // The real auth instance
+  const firestore = useFirestore();
+  const { user: firebaseUser, isUserLoading: isFirebaseUserLoading } = useUser(); // The real firebase user
 
-  const handleSignIn = (userToSignIn: User) => {
-    setUser(userToSignIn);
-    if(userToSignIn.role.includes('Admin')) {
-      router.push('/admin');
-    } else {
-      router.push('/');
+  const userProfileRef = useMemoFirebase(() => {
+    if (!firestore || !firebaseUser) return null;
+    return doc(firestore, 'users', firebaseUser.uid);
+  }, [firestore, firebaseUser]);
+  
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc<AppUser>(userProfileRef);
+
+  const [appUser, setAppUser] = useState<AppUser | null>(null);
+  const [isSigningIn, setIsSigningIn] = useState(false);
+
+  useEffect(() => {
+    if (!isFirebaseUserLoading && firebaseUser && userProfile) {
+        setAppUser(userProfile);
+    } else if (!isFirebaseUserLoading && !firebaseUser) {
+        setAppUser(null);
+    }
+  }, [firebaseUser, isFirebaseUserLoading, userProfile]);
+
+  const handleSignIn = async (userToCreate: Omit<AppUser, 'id'>) => {
+    if (!firebaseAuth || !firestore) return;
+    setIsSigningIn(true);
+    try {
+        const userCredential = await signInAnonymously(firebaseAuth);
+        const { uid } = userCredential.user;
+        const userDocRef = doc(firestore, 'users', uid);
+        const newUserProfile: AppUser = {
+            ...userToCreate,
+            id: uid,
+        };
+        // This is a crucial write to establish the user's role.
+        await setDoc(userDocRef, newUserProfile, { merge: true });
+
+        setAppUser(newUserProfile);
+        
+        if (newUserProfile.role.includes('Admin')) {
+            router.push('/admin');
+        } else {
+            router.push('/');
+        }
+    } catch (error) {
+        console.error("Sign in failed:", error);
+    } finally {
+        setIsSigningIn(false);
     }
   };
 
@@ -42,11 +84,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signInAsUser = () => handleSignIn(REGULAR_USER);
 
   const signOut = () => {
-    setUser(null);
+    if (!firebaseAuth) return;
+    firebaseSignOut(firebaseAuth);
+    setAppUser(null);
     router.push('/login');
   };
 
-  const value = { user, loading, signInAsSuperAdmin, signInAsPharmacyAdmin, signInAsViewer, signInAsUser, signOut };
+  const loading = isFirebaseUserLoading || isProfileLoading || isSigningIn;
+
+  const value = { user: appUser, loading, signInAsSuperAdmin, signInAsPharmacyAdmin, signInAsViewer, signInAsUser, signOut };
 
   return (
     <AuthContext.Provider value={value}>
