@@ -6,6 +6,7 @@ import { AuthProvider } from '@/contexts/auth-context';
 import Header from '@/components/common/Header';
 import { AppProvider } from '@/contexts/app-provider';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
+import ChatWidget from '@/components/chat/ChatWidget';
 
 export const metadata: Metadata = {
   title: 'MedMap',
@@ -35,6 +36,7 @@ export default function RootLayout({
                 <Header />
                 <main className="flex-1">{children}</main>
               </div>
+              <ChatWidget />
               <Toaster />
             </AppProvider>
           </AuthProvider>
