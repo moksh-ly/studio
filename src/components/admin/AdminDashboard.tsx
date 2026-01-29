@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import PharmacyManagement from './PharmacyManagement';
 import OrderManagement from './OrderManagement';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useToast } from '@/hooks/use-toast';
 
 
 interface AdminDashboardProps {
