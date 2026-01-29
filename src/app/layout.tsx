@@ -8,7 +8,7 @@ import { AppProvider } from '@/contexts/app-provider';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: 'PharmaFind',
+  title: 'MedMap',
   description: 'Your reliable medicine and pharmacy finder.',
 };
 

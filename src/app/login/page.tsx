@@ -56,7 +56,7 @@ export default function LoginPage() {
       <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center p-4 bg-secondary/30">
         <Card className="w-full max-w-sm animate-fade-in-up">
           <CardHeader>
-            <CardTitle className="text-2xl font-headline">Welcome to PharmaFind</CardTitle>
+            <CardTitle className="text-2xl font-headline">Welcome to MedMap</CardTitle>
             <CardDescription>
               Please select a role to sign in for demonstration.
             </CardDescription>

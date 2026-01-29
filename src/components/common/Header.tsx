@@ -65,7 +65,7 @@ export default function Header() {
           <Link href="/" className="flex items-center gap-2">
             <Logo className="text-primary" />
             <span className="font-headline text-xl font-bold text-foreground">
-              PharmaFind
+              MedMap
             </span>
           </Link>
 

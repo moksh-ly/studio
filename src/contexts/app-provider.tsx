@@ -41,12 +41,12 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [bookmarkedMedicines, setBookmarkedMedicines] = useLocalStorage<string[]>('pharma-bookmarks', []);
-  const [recentSearches, setRecentSearches] = useLocalStorage<string[]>('pharma-recent-searches', []);
-  const [isEmergency, setEmergency] = useLocalStorage<boolean>('pharma-emergency-mode', false);
-  const [isAccessible, setAccessible] = useLocalStorage<boolean>('pharma-accessible-mode', false);
-  const [searchCounts, setSearchCounts] = useLocalStorage<Record<string, number>>('pharma-search-counts', {});
-  const [cart, setCart] = useLocalStorage<CartItem[]>('pharma-cart', []);
+  const [bookmarkedMedicines, setBookmarkedMedicines] = useLocalStorage<string[]>('medmap-bookmarks', []);
+  const [recentSearches, setRecentSearches] = useLocalStorage<string[]>('medmap-recent-searches', []);
+  const [isEmergency, setEmergency] = useLocalStorage<boolean>('medmap-emergency-mode', false);
+  const [isAccessible, setAccessible] = useLocalStorage<boolean>('medmap-accessible-mode', false);
+  const [searchCounts, setSearchCounts] = useLocalStorage<Record<string, number>>('medmap-search-counts', {});
+  const [cart, setCart] = useLocalStorage<CartItem[]>('medmap-cart', []);
   const { toast } = useToast();
 
   // Bookmarks
