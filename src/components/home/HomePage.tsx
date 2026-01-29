@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Pill, Search, Store, Building, Info, Bookmark, History, UploadCloud, X, LifeBuoy } from 'lucide-react';
+import { Pill, Search, Store, Building, Info, Bookmark, History, X, LifeBuoy, ShoppingCart } from 'lucide-react';
 import MedicineInfoSheet from '@/components/medicine/MedicineInfoSheet';
 import { useApp } from '@/contexts/app-provider';
 import { Skeleton } from '../ui/skeleton';
@@ -77,6 +77,7 @@ export default function HomePage({ initialMedicines, initialPharmacies }: HomePa
     addRecentSearch,
     clearRecentSearches,
     incrementSearchCount,
+    addToCart,
   } = useApp();
 
   useEffect(() => {
@@ -98,8 +99,8 @@ export default function HomePage({ initialMedicines, initialPharmacies }: HomePa
       return pharmacies;
     }
 
+    const lowerCaseQuery = searchQuery.toLowerCase();
     return pharmacies.filter(pharmacy => {
-      const lowerCaseQuery = searchQuery.toLowerCase();
       const pharmacyNameMatch = pharmacy.name.toLowerCase().includes(lowerCaseQuery);
       const cityNameMatch = pharmacy.city.toLowerCase().includes(lowerCaseQuery);
       const medicineMatch = pharmacy.medicines.some(pm => {
@@ -254,13 +255,14 @@ export default function HomePage({ initialMedicines, initialPharmacies }: HomePa
                                 </div>
                               </div>
                               <div className='flex items-center'>
-                                <Button size="icon" variant="ghost" onClick={() => isBookmarked ? removeBookmark(medicine.id) : addBookmark(medicine.id)}>
-                                    <Bookmark className={`h-5 w-5 ${isBookmarked ? 'text-yellow-500 fill-yellow-400' : 'text-muted-foreground'}`}/>
+                                <Button size="icon" variant="ghost" onClick={() => handleViewDetails(medicine)}>
+                                  <Info className="h-5 w-5" />
                                 </Button>
-                                <Button size="sm" variant="ghost" onClick={() => handleViewDetails(medicine)}>
-                                  <Info className="mr-2 h-4 w-4" />
-                                  Details
-                                </Button>
+                                {pm.available && (
+                                  <Button size="icon" variant="ghost" onClick={() => addToCart(medicine)}>
+                                    <ShoppingCart className="h-5 w-5 text-primary" />
+                                  </Button>
+                                )}
                               </div>
                             </div>
                           );

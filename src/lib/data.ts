@@ -4,6 +4,7 @@ const medicines: Medicine[] = [
   {
     id: 'med1',
     name: 'Paracetamol',
+    price: 5,
     usage: 'For relief of mild to moderate pain and to reduce fever.',
     dosage: '1-2 tablets every 4-6 hours as needed. Do not exceed 8 tablets in 24 hours.',
     benefits: ['Pain relief', 'Fever reduction', 'Generally well-tolerated'],
@@ -21,6 +22,7 @@ const medicines: Medicine[] = [
   {
     id: 'med2',
     name: 'Ibuprofen',
+    price: 8,
     usage: 'For relief of pain, inflammation, and fever.',
     dosage: '1-2 tablets every 4-6 hours with food. Do not exceed 6 tablets in 24 hours.',
     benefits: ['Anti-inflammatory', 'Pain relief', 'Reduces swelling'],
@@ -38,6 +40,7 @@ const medicines: Medicine[] = [
   {
     id: 'med3',
     name: 'Amoxicillin',
+    price: 15,
     usage: 'A penicillin antibiotic that fights bacteria.',
     dosage: 'As prescribed by the doctor. Usually one capsule every 8 or 12 hours.',
     benefits: ['Treats bacterial infections', 'Effective against a wide range of bacteria'],
@@ -55,6 +58,7 @@ const medicines: Medicine[] = [
   {
     id: 'med4',
     name: 'Cetirizine',
+    price: 10,
     usage: 'An antihistamine used to relieve allergy symptoms.',
     dosage: 'One tablet once daily.',
     benefits: ['Relieves sneezing, runny nose, and itchy eyes', 'Non-drowsy for most people'],

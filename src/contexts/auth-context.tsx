@@ -8,7 +8,7 @@ import { useLocalStorage } from '@/hooks/use-local-storage';
 const SUPER_ADMIN_USER: User = { id: '25070122115', name: 'Super Admin', email: 'super@pharmafind.com', role: 'Super Admin' };
 const PHARMACY_ADMIN_USER: User = { id: '9876543210', name: 'Pharmacy Admin', email: 'pharmadmin@pharmafind.com', role: 'Pharmacy Admin' };
 const VIEWER_USER: User = { id: '0123456789', name: 'Viewer User', email: 'viewer@pharmafind.com', role: 'Viewer' };
-const REGULAR_USER: User = { id: '1234567890', name: 'Regular User', email: 'user@pharmafind.com', role: 'Viewer' };
+const REGULAR_USER: User = { id: '1234567890', name: 'Regular User', email: 'user@pharmafind.com', role: 'User' };
 
 
 interface AuthContextType {
@@ -29,7 +29,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const handleSignIn = (userToSignIn: User) => {
     setUser(userToSignIn);
-    if(userToSignIn.role.includes('Admin') || userToSignIn.role.includes('Viewer')) {
+    if(userToSignIn.role.includes('Admin')) {
       router.push('/admin');
     } else {
       router.push('/');

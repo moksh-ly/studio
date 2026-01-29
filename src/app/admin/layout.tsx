@@ -13,13 +13,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     if (!loading) {
       if (!user) {
         router.replace('/login');
-      } else if (!user.role.includes('Admin') && user.role !== 'Viewer') {
+      } else if (!user.role?.includes('Admin')) {
         router.replace('/admin/unauthorized');
       }
     }
   }, [user, loading, router]);
 
-  if (loading || !user || (!user.role.includes('Admin') && user.role !== 'Viewer')) {
+  if (loading || !user || !user.role?.includes('Admin')) {
     return (
       <div className="container p-8">
         <div className="space-y-4">

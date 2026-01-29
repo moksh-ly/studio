@@ -1,7 +1,9 @@
 "use client";
 
-import React, { createContext, useContext, useEffect } from 'react';
+import React, { createContext, useContext, useEffect, useMemo } from 'react';
 import { useLocalStorage } from '@/hooks/use-local-storage';
+import type { CartItem, Medicine } from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
 
 interface AppContextType {
   // Bookmarks
@@ -25,6 +27,15 @@ interface AppContextType {
   // Analytics
   searchCounts: Record<string, number>;
   incrementSearchCount: (medicineId: string) => void;
+
+  // Cart
+  cart: CartItem[];
+  addToCart: (medicine: Medicine, quantity?: number) => void;
+  updateCartQuantity: (medicineId: string, quantity: number) => void;
+  removeFromCart: (medicineId: string) => void;
+  clearCart: () => void;
+  cartTotal: number;
+  cartCount: number;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -35,6 +46,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isEmergency, setEmergency] = useLocalStorage<boolean>('pharma-emergency-mode', false);
   const [isAccessible, setAccessible] = useLocalStorage<boolean>('pharma-accessible-mode', false);
   const [searchCounts, setSearchCounts] = useLocalStorage<Record<string, number>>('pharma-search-counts', {});
+  const [cart, setCart] = useLocalStorage<CartItem[]>('pharma-cart', []);
+  const { toast } = useToast();
 
   // Bookmarks
   const addBookmark = (medicineId: string) => {
@@ -47,7 +60,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // Recent Searches
   const addRecentSearch = (searchTerm: string) => {
     setRecentSearches(prev => {
-      const newSearches = [searchTerm, ...prev.filter(s => s !== searchTerm)];
+      const newSearches = [searchTerm, ...prev.filter(s => s.toLowerCase() !== searchTerm.toLowerCase())];
       return newSearches.slice(0, 5); // Keep last 5
     });
   };
@@ -60,6 +73,46 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       [medicineId]: (prev[medicineId] || 0) + 1,
     }));
   };
+
+  // Cart
+  const addToCart = (medicine: Medicine, quantity: number = 1) => {
+    setCart(prevCart => {
+      const existingItem = prevCart.find(item => item.id === medicine.id);
+      if (existingItem) {
+        return prevCart.map(item =>
+          item.id === medicine.id ? { ...item, quantity: item.quantity + quantity } : item
+        );
+      }
+      return [...prevCart, { id: medicine.id, name: medicine.name, price: medicine.price, quantity }];
+    });
+    toast({
+      title: "Item Added to Cart",
+      description: `${medicine.name} has been added to your cart.`,
+    })
+  };
+
+  const updateCartQuantity = (medicineId: string, quantity: number) => {
+    if (quantity <= 0) {
+      removeFromCart(medicineId);
+    } else {
+      setCart(prevCart => prevCart.map(item => item.id === medicineId ? { ...item, quantity } : item));
+    }
+  };
+
+  const removeFromCart = (medicineId: string) => {
+    setCart(prevCart => prevCart.filter(item => item.id !== medicineId));
+  };
+  
+  const clearCart = () => setCart([]);
+
+  const cartTotal = useMemo(() => {
+    return cart.reduce((total, item) => total + item.price * item.quantity, 0);
+  }, [cart]);
+
+  const cartCount = useMemo(() => {
+    return cart.reduce((count, item) => count + item.quantity, 0);
+  }, [cart]);
+
 
   useEffect(() => {
     if(isAccessible) {
@@ -82,6 +135,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setAccessible,
     searchCounts,
     incrementSearchCount,
+    cart,
+    addToCart,
+    updateCartQuantity,
+    removeFromCart,
+    clearCart,
+    cartTotal,
+    cartCount,
   };
 
   return (

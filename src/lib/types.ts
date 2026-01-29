@@ -2,12 +2,13 @@ export interface User {
   id: string;
   name: string;
   email: string;
-  role: 'Super Admin' | 'Pharmacy Admin' | 'Viewer';
+  role: string;
 }
 
 export interface Medicine {
   id: string;
   name: string;
+  price: number;
   usage: string;
   dosage: string;
   benefits: string[];
@@ -50,4 +51,31 @@ export interface ActivityLog {
   };
   action: string;
   timestamp: Date;
+}
+
+export interface CartItem {
+    id: string; // medicine id
+    name: string;
+    price: number;
+    quantity: number;
+}
+
+export interface Order {
+    id?: string;
+    userId: string;
+    customerName: string;
+    customerPhone: string;
+    customerAddress: string;
+    items: OrderItem[];
+    totalAmount: number;
+    paymentMethod: 'Cash on Delivery' | 'Pay at Pharmacy' | 'Online Payment';
+    status: 'Pending' | 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
+    orderDate: Date;
+}
+
+export interface OrderItem {
+    medicineId: string;
+    name: string;
+    quantity: number;
+    price: number;
 }

@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { LogOut, Shield, Zap, Glasses, Siren, UploadCloud } from "lucide-react";
+import { LogOut, Shield, Zap, Glasses, Siren, UploadCloud, ShoppingCart } from "lucide-react";
 import Logo from "../icons/Logo";
 import { useApp } from "@/contexts/app-provider";
 import { Switch } from "../ui/switch";
@@ -29,12 +29,14 @@ import {
 import { useState } from "react";
 import { Input } from "../ui/input";
 import { useToast } from "@/hooks/use-toast";
+import CartSheet from "../cart/CartSheet";
 
 export default function Header() {
   const { user, signOut, loading } = useAuth();
-  const { isEmergency, setEmergency, isAccessible, setAccessible } = useApp();
+  const { isEmergency, setEmergency, isAccessible, setAccessible, cartCount } = useApp();
   const [isPrescriptionDialogOpen, setPrescriptionDialogOpen] = useState(false);
   const [isConsultDialogOpen, setConsultDialogOpen] = useState(false);
+  const [isCartOpen, setCartOpen] = useState(false);
   const { toast } = useToast();
 
   const getInitials = (name: string) => {
@@ -105,6 +107,15 @@ export default function Header() {
               </DropdownMenuContent>
             </DropdownMenu>
 
+            <Button variant="ghost" size="icon" className="relative" onClick={() => setCartOpen(true)}>
+              <ShoppingCart className="h-5 w-5" />
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                  {cartCount}
+                </span>
+              )}
+            </Button>
+
             {!loading &&
               (user ? (
                 <DropdownMenu>
@@ -127,7 +138,7 @@ export default function Header() {
                       </div>
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
-                    {user.role && user.role.includes('Admin') && (
+                    {user.role?.includes('Admin') && (
                       <DropdownMenuItem asChild>
                         <Link href="/admin">
                           <Shield className="mr-2 h-4 w-4" />
@@ -149,6 +160,8 @@ export default function Header() {
           </div>
         </div>
       </header>
+
+      <CartSheet isOpen={isCartOpen} onOpenChange={setCartOpen} />
 
       <Dialog open={isPrescriptionDialogOpen} onOpenChange={setPrescriptionDialogOpen}>
         <DialogContent>
